@@ -218,7 +218,7 @@ o:{n:'Otro entrenamiento',e:[]}};
 const DEF=['pc','d','te','d','pe','d','tc'];
 const DAYN={tc:'Sábado',pc:'Domingo',te:'Martes',pe:'Jueves',d:'Lun, mié y vie'};
 const WEEK=[['Lun','d'],['Mar','te'],['Mié','d'],['Jue','pe'],['Vie','d'],['Sáb','tc'],['Dom','pc']];
-const PRE=[['Desayuno','4 huevos con poca mantequilla + 2 panes de sándwich, con agua',440,29],['Desayuno','4 huevos con poca mantequilla + 2 panes de sándwich + vaso de leche',590,37,'+ Desayuno con leche'],['Almuerzo','2 pechugas en freidora de aire con aceite + tazón pequeño de caldo de costilla',760,110]];
+const PRE=[['Desayuno','4 huevos con poca mantequilla + 2 panes de sándwich, con agua',440,29],['Desayuno','4 huevos con poca mantequilla + 2 panes de sándwich + vaso de leche',590,37,'+ Desayuno con leche'],['Almuerzo','2 filetes de pechuga en aceite + arroz + medio tazón de sopa de costilla',710,53]];
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
 const shift=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
