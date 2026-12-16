@@ -186,6 +186,19 @@ input[type=number]{width:100%}
 <p class="note" id="copyn" hidden></p>
 <textarea id="copyt" readonly hidden style="width:100%;min-height:160px;margin-top:8px;font-size:13px"></textarea>
 </section>
+<section id="bk">
+<h2>Respaldo</h2>
+<p class="note" style="margin-top:0">Copia todos tus datos y pégalos cada semana en tu chat de respaldo con Claude. Solo necesitas el más reciente: siempre trae todo.</p>
+<button class="pri" id="bkc" style="width:100%">Copiar respaldo completo</button>
+<p class="note" id="bkn" hidden></p>
+<textarea id="bkt" readonly hidden style="width:100%;min-height:120px;margin-top:8px;font-size:12px"></textarea>
+<details style="margin-top:12px"><summary style="cursor:pointer;min-height:44px;padding:10px 0;font-weight:600">Restaurar desde un respaldo</summary>
+<p class="note" style="margin-top:0">Pega aquí el último respaldo que guardaste. Se agregan los días que falten; los que ya tienes en la app no se tocan.</p>
+<textarea id="rst" placeholder="Pega aquí tu respaldo" style="width:100%;min-height:100px;font-size:12px"></textarea>
+<button class="chip" id="rsb" style="width:100%;margin-top:8px">Restaurar</button>
+<p class="note" id="rsn" hidden></p>
+</details>
+</section>
 <p class="note" id="mode"></p>
 </main>
 
@@ -417,6 +430,28 @@ const txt=summary(),n=$('#copyn'),ta=$('#copyt');n.hidden=false;
 try{await navigator.clipboard.writeText(txt);n.textContent='Copiado. Pégalo en un chat nuevo con Claude.';ta.hidden=true}
 catch(e){ta.value=txt;ta.hidden=false;ta.focus();ta.select();n.textContent='No pude copiarlo automáticamente: mantén presionado el texto de abajo, toca Seleccionar todo y Copiar.'}
 };
+$('#bkc').onclick=async()=>{
+const txt='Respaldo de Mi registro de gym · '+pd(today()).toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'})+' · '+Object.keys(days).length+' días\n(Guárdalo tal cual. Para restaurar, pégalo en la app: Respaldo → Restaurar.)\n'+JSON.stringify({app:'gymlog',v:1,days});
+const n=$('#bkn'),ta=$('#bkt');n.hidden=false;
+try{await navigator.clipboard.writeText(txt);n.textContent='Copiado. Pégalo en tu chat de respaldo con Claude.';ta.hidden=true}
+catch(e){ta.value=txt;ta.hidden=false;ta.focus();ta.select();n.textContent='No pude copiarlo automáticamente: mantén presionado el texto, toca Seleccionar todo y Copiar.'}
+};
+let rsArm=false;
+$('#rsb').onclick=()=>{
+const n=$('#rsn'),raw=$('#rst').value;n.hidden=false;
+let obj=null;try{const i=raw.indexOf('{'),j=raw.lastIndexOf('}');obj=JSON.parse(raw.slice(i,j+1))}catch(e){}
+const inc=obj&&obj.app==='gymlog'&&obj.days&&typeof obj.days==='object'?obj.days:null;
+if(!inc){n.textContent='No reconozco ese texto. Pega el respaldo completo, desde "Respaldo de Mi registro de gym" hasta el final.';rsArm=false;return}
+const ks=Object.keys(inc).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k));
+const isEmpty=x=>!x||(!(+x.steps)&&!(x.meals||[]).length&&!(+x.water)&&!Object.keys(x.ex||{}).length&&!(x.acts||[]).length&&!x.notes&&!x.kg&&!x.cin);
+const add=ks.filter(k=>isEmpty(days[k])&&!isEmpty(inc[k]));
+if(!rsArm){rsArm=true;$('#rsb').textContent='Confirmar: agregar '+add.length+' días';n.textContent='El respaldo tiene '+ks.length+' días; '+add.length+' no están en la app. Toca otra vez para agregarlos.';return}
+rsArm=false;$('#rsb').textContent='Restaurar';
+for(const k of add){const v=inc[k];days[k]={...blank(k),...v,date:k};all[k]=days[k]}
+try{localStorage.setItem('gymlog-v1',JSON.stringify(all));n.textContent='Listo: se agregaron '+add.length+' días.';$('#rst').value='';renderAll()}
+catch(e){n.textContent='No se pudo guardar el respaldo en este teléfono.'}
+};
+$('#rst').addEventListener('input',()=>{rsArm=false;$('#rsb').textContent='Restaurar'});
 function start(){ready=true;$('#app').inert=false;status('Al día');renderAll()}
 let all={};try{all=JSON.parse(localStorage.getItem('gymlog-v1')||'{}')}catch(e){}
 days=all;
